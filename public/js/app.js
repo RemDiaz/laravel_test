@@ -23304,7 +23304,7 @@ __webpack_require__.r(__webpack_exports__);
   mounted: function mounted() {
     var _this = this;
     window.Echo.channel('articles').listen('.NewArticleEvent', function (data) {
-      console.log(data);
+      console.log('получено событие', data);
       _this.article = data.article;
     });
   }

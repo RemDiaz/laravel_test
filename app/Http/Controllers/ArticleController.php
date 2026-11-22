@@ -11,6 +11,7 @@ use App\Events\NewArticleEvent;
 use App\Models\User;
 use App\Notifications\NewArticleNotification;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Cache;
 
 class ArticleController extends Controller
 {
@@ -21,7 +22,11 @@ class ArticleController extends Controller
      */
     public function index()
     {
-        $articles = Article::latest()->paginate(5);
+        $page = request()->get('page', 1);
+        $articles = Cache::remember('articles_page_' . $page, 60,
+            function(){
+                return Article::latest()->paginate(5);
+            });
         return view('articles/show', ['articles' => $articles]);
     }
 
@@ -58,6 +63,10 @@ class ArticleController extends Controller
         $result = $article->save();
         if ($result) {
             event(new NewArticleEvent($article));
+            $pages = ceil(Article::count() / 5);
+            for ($page = 1; $page <= $pages; $page++) {
+                Cache::forget('articles_page_' . $page);
+            }
             VeryLongJob::dispatch($article);
             $readers = User::where('id', '!=', auth()->id())->get();
             Notification::send($readers, new NewArticleNotification($article));
@@ -72,11 +81,13 @@ class ArticleController extends Controller
      * @param  \App\Models\Article  $article
      * @return \Illuminate\Http\Response
      */
-    public function show(Article $article)
-    {
-        $article->load(['comments' => function ($query) {
-            $query->where('is_approved', true)->with('user');
-        }]);
+    public function show($id)
+    {   
+        $article = Cache::rememberForever('article_' . $id, function() use($id){
+            return Article::with(['comments' => function ($query) {
+                $query->where('is_approved', true)->with('user');
+            }])->findOrFail($id);
+        });
         return view('articles.index', compact('article'));
     }
 
@@ -111,6 +122,7 @@ class ArticleController extends Controller
         $article->shortDesc = $request->shortDesc;
         $article->desc = $request->desc;
         $article->save();
+        if ($result) {Cache::flush();}
         return redirect()->route('article.show', ['article'=>$article->id]);
     }
 
@@ -122,7 +134,9 @@ class ArticleController extends Controller
      */
     public function destroy(Article $article)
     {
+        $article = Article::findOrFail($id);
         $article->delete();
+        Cache::flush();
         return redirect()->route('article.index');
     }
 }

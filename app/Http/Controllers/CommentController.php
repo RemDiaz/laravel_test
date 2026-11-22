@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use Illuminate\Http\Request;
 use App\Models\Article;
+use Illuminate\Support\Facades\Cache;
 
 class CommentController extends Controller
 {
@@ -45,7 +46,7 @@ class CommentController extends Controller
             'text' => $validated['text'],
             'is_approved' => false
         ]);
-
+        Cache::flush();
         return redirect()->back()
             ->with('success', 'Комментарий добавлен! Отправлен на модерацию');
     }
@@ -90,7 +91,7 @@ class CommentController extends Controller
         ]);
 
         $comment->update($validated);
-
+        Cache::flush();
         return redirect()->back()
             ->with('success', 'Комментарий обновлён!');
     }
@@ -115,7 +116,7 @@ class CommentController extends Controller
         }
 
         $comment->delete();
-
+        Cache::flush();
         return redirect()->back()
             ->with('success', 'Комментарий удалён!');
     }

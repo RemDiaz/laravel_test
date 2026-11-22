@@ -24,7 +24,7 @@ export default {
     mounted() {
         window.Echo.channel('articles')
             .listen('.NewArticleEvent', (data) => {
-                console.log(data);
+                console.log('получено событие',data);
                 this.article = data.article;
             });
     }

@@ -64,10 +64,7 @@ Route::middleware('auth')->group(function () {
 
 
 Route::get('/notifications/{id}/read', function ($id) {
-    $notification = auth()->user()
-        ->notifications()
-        ->findOrFail($id);
-
+    $notification = auth()->user()->notifications()->findOrFail($id);
     $notification->markAsRead();
 
     return redirect()->route('article.show', [
