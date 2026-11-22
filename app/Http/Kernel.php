@@ -63,5 +63,11 @@ class Kernel extends HttpKernel
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'save.article.views' => \App\Http\Middleware\SaveArticleViews::class,
     ];
+
+    protected function schedule(Schedule $schedule)
+    {
+        $schedule->command('statistics:send')->everyMinute();//dailyAt('00:00');
+    }
 }
