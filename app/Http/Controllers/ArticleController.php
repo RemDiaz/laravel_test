@@ -63,6 +63,9 @@ class ArticleController extends Controller
         $result = $article->save();
         if ($result) {
             event(new NewArticleEvent($article));
+            Cache::forever('article_' . $article->id, Article::with(['comments' => function ($query) {
+                $query->where('is_approved', true)->with('user');
+            }])->findOrFail($article->id));
             $pages = ceil(Article::count() / 5);
             for ($page = 1; $page <= $pages; $page++) {
                 Cache::forget('articles_page_' . $page);
@@ -121,8 +124,14 @@ class ArticleController extends Controller
         $article->title = $request->title;
         $article->shortDesc = $request->shortDesc;
         $article->desc = $request->desc;
-        $article->save();
-        if ($result) {Cache::flush();}
+        $result =$article->save();
+        if ($result) {
+            Cache::forget('article_' . $article->id);
+            $pages = ceil(Article::count() / 5);
+            for ($page = 1; $page <= $pages; $page++) {
+                Cache::forget('articles_page_' . $page);
+            }
+        }
         return redirect()->route('article.show', ['article'=>$article->id]);
     }
 
@@ -134,9 +143,13 @@ class ArticleController extends Controller
      */
     public function destroy(Article $article)
     {
-        $article = Article::findOrFail($id);
+        $id = $article->id;
         $article->delete();
-        Cache::flush();
+        Cache::forget('article_' . $id);
+        $pages = ceil(Article::count() / 5);
+        for ($page = 1; $page <= $pages + 1; $page++) {
+            Cache::forget('articles_page_' . $page);
+        }
         return redirect()->route('article.index');
     }
 }

@@ -8,12 +8,6 @@ use App\Http\Controllers\CommentController;
 
 Route::resource('article', ArticleController::class);
 
-Route::resource('article', ArticleController::class)
-    ->only(['index', 'show']);
-
-Route::resource('article', ArticleController::class)
-    ->except(['index', 'show'])
-    ->middleware(['auth:sanctum', 'save.article.views']);
 
 // Route::group(['prefix'=>'/article', 'middleware'=>'auth'], function(){
 //     Route::get('', [ArticleController::class, 'index']);
