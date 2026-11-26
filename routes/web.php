@@ -6,7 +6,12 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CommentController;
 
-Route::resource('article', ArticleController::class);
+Route::resource('article', ArticleController::class)
+    ->only(['show'])
+    ->middleware('save.article.views');
+
+Route::resource('article', ArticleController::class)
+    ->except(['show']);
 
 
 // Route::group(['prefix'=>'/article', 'middleware'=>'auth'], function(){

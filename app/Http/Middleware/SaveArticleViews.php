@@ -23,6 +23,6 @@ class SaveArticleViews
                 'url' => $request->url()
             ]);
         }
-        return $next($request);
+        return $response;
     }
 }
